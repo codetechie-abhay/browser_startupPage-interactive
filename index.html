@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en" data-theme="slate">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Advanced customizable browser startpage for 0xA13H4Y" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" type="text/css" href="src/style.css" />
+  <script src="src/script.js" defer></script>
+  <title>Startpage — 0xA13H4Y</title>
+</head>
+
+<body>
+  <!-- Subtle interactive particle canvas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top Minimal HUD Bar -->
+  <header class="hud-bar">
+    <div class="hud-left">
+      <div class="hud-pill status-pill" title="Click photo circle to set your avatar">
+        <button type="button" class="avatar-btn" id="avatarBtn" aria-label="Change profile photo">
+          <img class="avatar-img" id="avatarImg" src="src/avatar.jpg" alt="Abhay" hidden />
+          <span class="avatar-fallback" id="avatarFallback">A</span>
+          <span class="avatar-edit-badge" aria-hidden="true"><i class="fas fa-camera"></i></span>
+          <span class="status-dot" id="netDot" title="Online status"></span>
+        </button>
+        <input type="file" id="avatarInput" accept="image/*" hidden />
+        <span id="greetingText">Welcome back, 0xA13H4Y</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <!-- Pomodoro Focus Pill -->
+      <div class="hud-pill pomo-pill" id="pomoPill" title="Focus Timer (Click Play/Pause)">
+        <span class="pomo-mode" id="pomoMode">FOCUS</span>
+        <span class="pomo-time" id="pomoTime">25:00</span>
+        <button type="button" class="icon-btn" id="pomoToggleBtn" aria-label="Start or pause timer">
+          <i class="fas fa-play" id="pomoPlayIcon"></i>
+        </button>
+        <button type="button" class="icon-btn" id="pomoResetBtn" aria-label="Reset timer" title="Reset">
+          <i class="fas fa-rotate-left"></i>
+        </button>
+      </div>
+
+      <button type="button" class="hud-btn" id="notesToggleBtn" title="Quick Notes & Tasks (Shortcut: Alt+N)">
+        <i class="fas fa-note-sticky"></i>
+        <span>Notes</span>
+      </button>
+
+      <button type="button" class="hud-btn" id="editModeBtn" aria-pressed="false" title="Customize bookmarks">
+        <i class="fas fa-pen"></i>
+        <span>Edit Links</span>
+      </button>
+
+      <button type="button" class="hud-btn" id="settingsToggleBtn" title="Themes & Settings">
+        <i class="fas fa-sliders"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-wrap">
+    <!-- Clock section -->
+    <section class="clock" aria-label="Clock and date">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate">
+        <i class="far fa-calendar-alt"></i>
+        <span id="clockDateText">Loading...</span>
+      </div>
+    </section>
+
+    <!-- Intro Section with Live Typewriter -->
+    <section class="intro" aria-label="Profile intro">
+      <p>👋 Hi, I am <strong id="introName">0xA13H4Y</strong> 🚀</p>
+      <p class="type-line">
+        <span class="static-role">🧑‍💻</span>
+        <span id="typewriterTarget" class="typewrite" data-period="1800"
+          data-type='["Developer | Tech & ML Enthusiast | AI Fan", "Building cool things on the web 🚀", "CS Explorer | Problem Solver 🧠", "Stay focused. Ship daily. ⚡"]'></span>
+      </p>
+    </section>
+
+    <!-- Smart Command & Search Section -->
+    <section class="search" aria-label="Smart search and quick calculator">
+      <div class="search-box">
+        <button type="button" class="engine-badge" id="engineBtn" title="Click to switch default search engine">
+          <i class="fab fa-google" id="engineIcon"></i>
+          <span id="engineLabel">Google</span>
+        </button>
+        <input type="text" class="search-input" id="searchInput"
+          placeholder="Search or type !gh, y:, =math, url... (Press /)" autocomplete="off" />
+        <button type="button" class="search-action" id="searchBtn" aria-label="Search">
+          <i class="fas fa-search"></i>
+        </button>
+      </div>
+
+      <!-- Live Math / Direct URL Preview -->
+      <div class="live-preview" id="livePreview" hidden></div>
+
+      <!-- Command Bang Hints -->
+      <div class="shortcut-hints" id="shortcutHints">
+        <button type="button" class="hint-chip" data-prefix="y: "><i class="fab fa-youtube"></i> y: YouTube</button>
+        <button type="button" class="hint-chip" data-prefix="gh: "><i class="fab fa-github"></i> gh: GitHub</button>
+        <button type="button" class="hint-chip" data-prefix="ai: "><i class="fas fa-wand-magic-sparkles"></i> ai:
+          Perplexity</button>
+        <button type="button" class="hint-chip" data-prefix="so: "><i class="fab fa-stack-overflow"></i> so:
+          StackOverflow</button>
+        <button type="button" class="hint-chip" data-prefix="lc: "><i class="fas fa-code"></i> lc: LeetCode</button>
+        <button type="button" class="hint-chip" data-prefix="kg: "><i class="fas fa-chart-simple"></i> kg:
+          Kaggle</button>
+        <button type="button" class="hint-chip" data-prefix="="><i class="fas fa-calculator"></i> =2+2*5 Math</button>
+      </div>
+    </section>
+
+    <!-- Bookmark Cards Grid (Hydrated & Customizable via JS) -->
+    <main id="linksGrid" aria-label="Bookmark categories"></main>
+
+    <!-- Footer -->
+    <footer class="site-footer" aria-label="Creator credits">
+      <p class="footer-credit">
+        Designed with <span class="heart-beat">❤️</span> by
+        <a href="https://codetechie-abhay.github.io/Personal-Portfolio-website/" target="_blank"
+          rel="noopener noreferrer">Abhay (0xA13H4Y)</a>
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/codetechie-abhay" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <i class="fab fa-github"></i> GitHub
+        </a>
+        <a href="mailto:abhaynautiyal002@gmail.com" aria-label="Email">
+          <i class="fas fa-envelope"></i> Email
+        </a>
+        <a href="https://www.linkedin.com/in/abhay-nautiyal-722b24228/" target="_blank" rel="noopener noreferrer"
+          aria-label="LinkedIn">
+          <i class="fab fa-linkedin"></i> LinkedIn
+        </a>
+        <!-- <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <i class="fa-brands fa-x-twitter"></i> X
+        </a> -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- Notes & Tasks Slide-Over Drawer -->
+  <aside class="drawer" id="notesDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3><i class="fas fa-terminal"></i> Quick Notes &amp; Tasks</h3>
+      <button type="button" class="icon-btn" id="closeNotesBtn" aria-label="Close notes">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-section">
+      <label class="drawer-label" for="scratchpadInput">Scratchpad (auto-saved)</label>
+      <textarea id="scratchpadInput" rows="5" placeholder="// Write quick ideas, commands, or reminders..."></textarea>
+    </div>
+
+    <div class="drawer-section">
+      <label class="drawer-label">Focus To-Do List</label>
+      <form id="todoForm" class="todo-form">
+        <input type="text" id="todoInput" placeholder="Add a task..." autocomplete="off" />
+        <button type="submit" class="mini-btn">+</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
+  </aside>
+
+  <!-- Settings & Theme Drawer -->
+  <aside class="drawer" id="settingsDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3><i class="fas fa-sliders"></i> Startpage Settings</h3>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Color Theme</span>
+      <div class="theme-grid" id="themeGrid">
+        <button type="button" class="theme-chip" data-theme="slate">Slate (Default)</button>
+        <button type="button" class="theme-chip" data-theme="mocha">Catppuccin Mocha</button>
+        <button type="button" class="theme-chip" data-theme="nord">Nord Frost</button>
+        <button type="button" class="theme-chip" data-theme="gruvbox">Gruvbox Dark</button>
+        <button type="button" class="theme-chip" data-theme="matrix">Cyber Emerald</button>
+      </div>
+    </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Profile &amp; Typing Text</span>
+        <input type="text" id="profileNameInput" placeholder="Your name (e.g. 0xA13H4Y)" maxlength="28" />
+        <textarea
+          id="typeLinesInput"
+          rows="4"
+          placeholder="One typing line per row..."
+        ></textarea>
+        <button type="button" class="mini-btn primary-action" id="saveProfileBtn">Save Name &amp; Lines</button>
+      </div>
+
+      <div class="drawer-section toggle-list">
+        <label class="toggle-row">
+          <span>24-Hour Clock</span>
+          <input type="checkbox" id="toggle24h" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Show Seconds</span>
+          <input type="checkbox" id="toggleSeconds" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Background GIF</span>
+          <input type="checkbox" id="toggleGif" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Interactive Particles</span>
+          <input type="checkbox" id="toggleParticles" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Cartoon Buddies</span>
+          <input type="checkbox" id="toggleCartoons" checked />
+        </label>
+        <button type="button" class="mini-btn" id="summonBuddyBtn">Say Hi Now 👋</button>
+      </div>
+
+    <div class="drawer-section backup-actions">
+      <span class="drawer-label">Backup &amp; Reset</span>
+      <div class="btn-row">
+        <button type="button" class="mini-btn" id="exportConfigBtn">Export JSON</button>
+        <button type="button" class="mini-btn" id="importConfigBtn">Import JSON</button>
+        <input type="file" id="importFileInput" accept="application/json" hidden />
+      </div>
+      <button type="button" class="mini-btn danger" id="resetDefaultsBtn">Reset Default Links</button>
+    </div>
+  </aside>
+
+  <!-- Add / Edit Link Modal -->
+  <div class="modal-backdrop" id="linkModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="drawer-head">
+        <h3 id="modalTitle">Add Bookmark</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close modal">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <form id="linkForm" class="modal-form">
+        <label>
+          Category
+          <select id="linkCategory" required></select>
+        </label>
+        <label>
+          Label
+          <input type="text" id="linkLabel" placeholder="e.g. Perplexity" required />
+        </label>
+        <label>
+          URL
+          <input type="url" id="linkUrl" placeholder="https://..." required />
+        </label>
+        <label>
+          Tag / Subtitle (optional)
+          <input type="text" id="linkTag" placeholder="e.g. AI Search" maxlength="20" />
+        </label>
+        <label>
+          Emoji / Prefix (optional)
+          <input type="text" id="linkEmoji" placeholder="e.g. 🚀" maxlength="4" />
+        </label>
+        <button type="submit" class="mini-btn primary-action">Save Bookmark</button>
+      </form>
+    </div>
+  </div>
+
+    <!-- Random Nostalgic Cartoon Buddy Pop-In -->
+    <div class="cartoon-buddy" id="cartoonBuddy" aria-live="polite" hidden>
+      <div class="buddy-bubble">
+        <button type="button" class="buddy-close" id="buddyCloseBtn" aria-label="Dismiss buddy">×</button>
+        <span class="buddy-name" id="buddyName">Dora</span>
+        <p class="buddy-msg" id="buddyMsg">Hi! Need a gadget? 🔔</p>
+      </div>
+      <button type="button" class="buddy-avatar" id="buddyAvatarBtn" title="Click me for another hi!"></button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+
+</html>
